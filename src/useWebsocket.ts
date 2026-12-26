@@ -51,7 +51,7 @@ const useWebsocket = (url: string | URL, options?: WebSocketOptions): WebSocketR
   const ws = useRef<WebSocket | null>(null);
   const readyStateSubsRef = useRef<Set<() => void>>(new Set<() => void>());
 
-  const handlersRef = useRef<Handlers>({} as Handlers);
+  const handlersRef = useRef<Handlers>({});
 
   const readyStateCallback = useCallback(() => {
     currentReadyStateRef.current = getReadyState(ws.current);
@@ -104,7 +104,7 @@ const useWebsocket = (url: string | URL, options?: WebSocketOptions): WebSocketR
    */
   function onError(error: Event) {
     logger.error(`Failed ${lastEventRef.current ?? ''} ${JSON.stringify(error)}`);
-    if (errorHandler) errorHandler(error);
+    errorHandler?.(error);
     lastEventRef.current = null;
   }
 
@@ -116,7 +116,7 @@ const useWebsocket = (url: string | URL, options?: WebSocketOptions): WebSocketR
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const { data }: { data: MessageData | null } = event as MessageEvent;
     setReceived(data);
-    if (messageHandler) messageHandler(data, event);
+    messageHandler?.(data, event);
   }
 
   /**
@@ -152,7 +152,7 @@ const useWebsocket = (url: string | URL, options?: WebSocketOptions): WebSocketR
   function onClose(event: Event) {
     const willReconnect = shouldReconnect && reconnects.current > 0;
     if (reconnects.current === 0) logger.warn(RECONNECT_LIMIT_EXCEEDED);
-    if (closeHandler) closeHandler(event);
+    closeHandler?.(event);
     if (willReconnect && !isReconnectingRef.current) reconnect();
   }
 
@@ -165,8 +165,8 @@ const useWebsocket = (url: string | URL, options?: WebSocketOptions): WebSocketR
 
     if (currentState === OPEN) {
       lastEventRef.current = SENDING;
-      ws.current?.send(message);
-      if (sendHandler) sendHandler(message);
+      ws.current!.send(message);
+      sendHandler?.(message);
     } else {
       if (retrySend) messageQueueRef.current.push(message);
       else logger.warn(SEND_ERROR);
@@ -182,7 +182,7 @@ const useWebsocket = (url: string | URL, options?: WebSocketOptions): WebSocketR
   function onOpen(event: Event) {
     reconnects.current = reconnectAttempts;
     isReconnectingRef.current = false;
-    if (openHandler) openHandler(event);
+    openHandler?.(event);
     lastEventRef.current = null;
 
     if (messageQueueRef.current.length) {
