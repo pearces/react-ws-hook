@@ -19,10 +19,9 @@ export const getReadyState = (ws?: WebSocket | null) => ws?.readyState ?? CONNEC
 
 /**
  * Synchronizes the ready state with the ready state subscription callbacks.
- * @param ws - The WebSocket instance.
  * @param readyStateSubs - The set of ready state change subscriptions.
  */
-const syncReadyState = (ws: WebSocket, readyStateSubs: Set<() => void>) =>
+const syncReadyState = (readyStateSubs: Set<() => void>) =>
   readyStateSubs.forEach((callback) => callback());
 
 /**
@@ -48,7 +47,7 @@ export const connect = (
   }
   addListeners(ws.current, eventHandlers);
 
-  syncReadyState(ws.current, readyStateSubs);
+  syncReadyState(readyStateSubs);
 };
 
 /**
@@ -65,7 +64,7 @@ export const reconnect = (
   readyStateSubs: Set<() => void>
 ) => {
   if (ws.current) {
-    if (ws.current?.readyState !== CLOSED) return;
+    if (ws.current.readyState !== CLOSED) return;
     removeAllListeners(ws.current, eventHandlers, readyStateSubs, true);
   }
 

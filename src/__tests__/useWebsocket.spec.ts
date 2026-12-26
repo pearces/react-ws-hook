@@ -14,7 +14,7 @@ const CLOSED = 'CLOSED';
 // this is needed to include the WebSocketServer type from the jest global config
 type CustomGlobal = typeof globalThis & { WebSocketServer: typeof Server };
 
-const { RECONNECT_LIMIT_EXCEEDED, WS_UNSUPPORTED } = ERRORS;
+const { RECONNECT_LIMIT_EXCEEDED, WS_UNSUPPORTED, SEND_ERROR } = ERRORS;
 const { WebSocketServer } = global as CustomGlobal;
 
 const portResolver = (): Promise<number> =>
@@ -105,6 +105,23 @@ describe('invocation', () => {
     global.WebSocket = originalWebSocket;
   });
 
+  it('warns when sending while websockets are unavailable', () => {
+    const originalWebSocket = global.WebSocket;
+    delete (global as Partial<CustomGlobal>).WebSocket;
+    const { result } = renderHook(() => useWebsocket(testUrl, defaultOptions));
+
+    act(() => {
+      result.current.send('a message');
+    });
+
+    expect(logger.warn).toHaveBeenCalledWith(WS_UNSUPPORTED);
+    expect(logger.warn).toHaveBeenCalledWith(SEND_ERROR);
+    expect(result.current.received).toBeNull();
+    expect(result.current.url).toEqual(testUrl);
+
+    global.WebSocket = originalWebSocket;
+  });
+
   it('connects with basic options', async () => {
     startServer();
 
@@ -178,6 +195,19 @@ describe('connections', () => {
 });
 
 describe('sending', () => {
+  it('warns and does not queue when retrySend is disabled and the connection is not open', () => {
+    const { result } = renderHook(() =>
+      useWebsocket(testUrl, { ...defaultOptions, retrySend: false })
+    );
+
+    act(() => {
+      result.current.send('dropped message');
+    });
+
+    expect(logger.warn).toHaveBeenCalledWith(SEND_ERROR);
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
   it('receives a text message sent through the hook on the server', async () => {
     startServer();
 
