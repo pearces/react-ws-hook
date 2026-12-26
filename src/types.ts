@@ -2,15 +2,19 @@ import type { ACTIONS } from './constants';
 
 /**
  * Represents a message that can be sent over a WebSocket connection.
- * It can be a string, ArrayBuffer, Blob, ArrayBufferView, or DataView.
+ * Mirrors the data types accepted by the native `WebSocket.send()` method:
+ * a string, ArrayBuffer, Blob, or ArrayBufferView (e.g. DataView or typed arrays).
  */
 export type Message = string | Blob | ArrayBufferView<ArrayBuffer> | ArrayBuffer;
 
 /**
- * Represents the data type that can be sent as a message.
- * It can be a string, an ArrayBuffer, or a Blob.
+ * Represents the data type that can be received from a WebSocket connection.
+ * Mirrors the possible values of `MessageEvent.data` at runtime:
+ * a string (text frames), a Blob (default binary type), an ArrayBuffer
+ * (when `binaryType` is set to 'arraybuffer'), or a MessagePort
+ * (when `binaryType` is set to 'messageport').
  */
-export type MessageData = string | ArrayBuffer | Blob;
+export type MessageData = string | ArrayBuffer | Blob | MessagePort;
 
 /** Represents a logger object with error and warn methods. */
 export type Logger = Pick<Console, 'error' | 'warn'>;
@@ -64,9 +68,15 @@ export interface WebSocketOptions {
   logger?: Logger | Console;
 }
 
+/**
+ * Keys of `WebSocketOptions` that are user-provided callbacks.
+ * These remain optional in `FinalWebSocketOptions` since they have no defaults.
+ */
+export type CallbackOptionKeys = 'onSend' | 'onMessage' | 'onOpen' | 'onClose' | 'onError';
+
 /** Represents the final WebSocket options after merging with the default options. */
 export type FinalWebSocketOptions = WebSocketOptions &
-  Required<Omit<WebSocketOptions, 'onSend' | 'onMessage' | 'onOpen' | 'onClose' | 'onError'>>;
+  Required<Omit<WebSocketOptions, CallbackOptionKeys>>;
 
 /** Represents an object that binds and unbinds event listeners to a WebSocket. */
 export type EventListenerBindAction = Pick<WebSocket, 'addEventListener' | 'removeEventListener'>;
@@ -83,19 +93,19 @@ export interface Handlers {
    * Handles the 'open' event.
    * @param event The event object representing the 'open' event.
    */
-  open: (event: Event) => void;
+  open?: (event: Event) => void;
 
   /**
    * Handles the 'close' event.
    * @param event The event object representing the 'close' event.
    */
-  close: (event: Event) => void;
+  close?: (event: Event) => void;
 
   /**
    * Handles the 'error' event.
    * @param error The event object representing the 'error' event.
    */
-  error: (error: Event) => void;
+  error?: (error: Event) => void;
 }
 
 /** Represents the possible ready states of a WebSocket connection. */
