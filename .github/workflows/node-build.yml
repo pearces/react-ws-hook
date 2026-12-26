@@ -30,5 +30,8 @@ jobs:
       - name: Run unit tests
         run: npm run test
       - name: Run npm audit
-        run: npm audit
-        continue-on-error: true
+        run: |
+          npm audit || {
+            status=$?
+            echo "::warning title=npm audit::npm audit failed with exit code ${status}"
+          }
