@@ -1,3 +1,9 @@
+## [0.3.16](https://github.com/pearces/react-ws-hook/compare/v0.3.15...v0.3.16) (2026-12-26)
+
+### Bug Fixes
+
+* **hook:** correct/improve types, handlers checks, add tests, update jsdoc comments ([23d9ae8](https://github.com/pearces/react-ws-hook/commit/23d9ae8caea17300ad6588cc20dcdc3d21f4f8bb))
+
 ## [0.3.15](https://github.com/pearces/react-ws-hook/compare/v0.3.14...v0.3.15) (2026-05-18)
 
 

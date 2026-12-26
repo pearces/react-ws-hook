@@ -1,6 +1,6 @@
 {
   "name": "@pearces/react-ws-hook",
-  "version": "0.3.15",
+  "version": "0.3.16",
   "description": "A custom react hook to communicate over websockets",
   "exports": {
     ".": {
